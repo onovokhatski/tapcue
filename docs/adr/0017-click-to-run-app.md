@@ -78,7 +78,8 @@ application feature: `Tapcue.app` for macOS and `Tapcue.exe` for Windows.
   its menu has Open editor and Quit Tapcue, the same quit as the editor's. A background program
   with no window is expected there on Windows; before, getting back meant starting the app again,
   and stopping it meant Settings or Task Manager.
-- **A hidden PowerShell shows it** with `System.Windows.Forms.NotifyIcon` (`src/tray.ts`).
+- **A hidden PowerShell shows it** with `System.Windows.Forms.NotifyIcon` (`src/tray.ts`), started
+  from Windows' own folder (`%SystemRoot%`), not looked up on PATH.
   PowerShell is on every Windows 10 and 11, so there is no native module or extra executable to
   build and ship. It writes one word on its output per choice (`open`, `quit`), which the app acts
   on. The script is passed as `-Command`, in plain text: an encoded or hidden-policy PowerShell is

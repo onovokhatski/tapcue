@@ -53,11 +53,18 @@ describe('trayScript (issue #287)', () => {
 });
 
 describe('trayCommand', () => {
-  it('runs the script in PowerShell with no profile and nothing asked', () => {
-    expect(trayCommand('script')).toEqual([
-      'powershell.exe',
+  it('runs Windows’ own PowerShell, with no profile and nothing asked', () => {
+    expect(trayCommand('script', { SystemRoot: 'C:\\Windows' })).toEqual([
+      'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
       ['-NoProfile', '-NonInteractive', '-Command', 'script'],
     ]);
+  });
+
+  it('takes the Windows folder from windir too, and PATH only when neither is set', () => {
+    expect(trayCommand('script', { windir: 'D:\\WIN' })[0]).toBe(
+      'D:\\WIN\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
+    );
+    expect(trayCommand('script', {})[0]).toBe('powershell.exe');
   });
 });
 

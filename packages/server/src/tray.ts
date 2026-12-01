@@ -53,9 +53,20 @@ export function trayScript({ parentPid, iconPath, editorUrl }: TrayOptions): str
   ].join('\n');
 }
 
-/** How PowerShell is started for the script: no profile, nothing asked, the script as the command. */
-export function trayCommand(script: string): [string, string[]] {
-  return ['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script]];
+/**
+ * How PowerShell is started for the script: from Windows' own folder, not found on PATH, which may
+ * not list it (CI starts the app with System32 alone) and could hold another powershell.exe. No
+ * profile, nothing asked, the script as the command.
+ */
+export function trayCommand(
+  script: string,
+  env: NodeJS.ProcessEnv = process.env,
+): [string, string[]] {
+  const windows = env['SystemRoot'] ?? env['windir'];
+  const powershell = windows
+    ? `${windows}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`
+    : 'powershell.exe';
+  return [powershell, ['-NoProfile', '-NonInteractive', '-Command', script]];
 }
 
 /**
