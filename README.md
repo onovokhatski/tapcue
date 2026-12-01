@@ -11,7 +11,8 @@
 
 **Beautiful touch interfaces for exhibition stands, wired to your media server.**
 
-> **Status:** v0.5.0: one tap sends several commands in order, each after its own pause ([changelog](CHANGELOG.md),
+> **Status:** v0.10.0: pages change with a transition, buttons pop or glow, and an idle station
+> invites taps ([changelog](CHANGELOG.md),
 > [download the apps](https://github.com/onovokhatski/tapcue/releases/latest)). See the
 > [roadmap](docs/roadmap.md) for what comes next.
 
@@ -69,6 +70,9 @@ the commands.
 
 - **Pages** with image or looping video backgrounds, `fit` or `fill` scaling, and a safe-area
   overlay that shows what a 16:10 or 16:9 screen crops.
+- **Web pages as backgrounds:** a live site, checked in the editor for whether it may be shown
+  inside another page, or a mini-site uploaded as a `.zip` that works without internet. Visitors
+  scroll and tap the site; hotspots on top lead back to the stand's own pages.
 - **Hotspots:** rectangles and ellipses, invisible or styled, with press effects; each one opens
   a page, sends a command, or both. "Send test" fires a command from the editor.
 - **Hotspot content:** a frosted-glass backdrop, a translucent fill, an image and a text label,
@@ -76,10 +80,19 @@ the commands.
 - **Faders:** a hotspot can be a vertical or horizontal fader that sends its value while it is
   dragged, over OSC, UDP or HTTP; every tablet shows the same position.
 - **Command sequences:** one tap sends several commands in order, each after its own pause, to
-  one media server or several; a second tap starts the sequence over.
+  one media server or several; a second tap starts the sequence over. Commands can be named and
+  switched off without deleting them.
+- **Quick layout:** select several hotspots, move, copy them to another page, align, distribute
+  and style them together; the editor's panels fold so the canvas has room.
+- **Undo and redo:** Cmd/Ctrl + Z and the top-bar buttons take back a drag, a delete or a typed
+  name in one step, on the editor and every open tablet.
 - **Targets:** where commands go — OSC over UDP, UDP or HTTP — with a log of every command sent.
 - **Stations:** an entry point per tablet with its own start page and idle return, opened by
   scanning its QR code.
+- **Motion:** pages change with a fade, a slide that follows the page order, a zoom or no
+  transition; buttons answer a press with a highlight, press-in, ripple, pop or glow; and a
+  station can invite taps while nobody touches it, its buttons pulsing one after another. One
+  choice per place, no timings to set.
 - **Live editing:** every open tablet follows each change within a second, without reloading.
 - **Reliable on the stand:** tablets keep working through Wi-Fi drops and reconnect on their own.
 - **Projects:** several stands on one server, created, opened on every station and deleted from
