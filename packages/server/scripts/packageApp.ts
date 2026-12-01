@@ -139,11 +139,16 @@ console.log(`\nThe app is in ${OUT}`);
  */
 function checkIdentity(exe: Uint8Array) {
   const identity = readIdentity(exe);
-  console.log('Tapcue.exe:', identity);
+  console.log('Tapcue.exe:', JSON.stringify(identity));
+  const { iconGroups, iconImages, versions } = identity.counts;
   if (
     identity.description !== 'Tapcue' ||
     identity.version !== `${VERSION}.0` ||
-    !identity.iconSizes.includes(256)
+    !identity.iconSizes.includes(256) ||
+    // Only Tapcue's: a leftover of Node's could be the one Windows shows.
+    iconGroups !== 1 ||
+    versions !== 1 ||
+    iconImages !== identity.iconSizes.length
   ) {
     throw new Error('Tapcue.exe lost its name, version or icon (issue #286).');
   }

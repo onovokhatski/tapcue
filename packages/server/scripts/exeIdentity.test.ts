@@ -72,6 +72,7 @@ describe('setIdentity (issue #286)', () => {
       product: 'Node.js',
       version: '22.20.0.0',
       iconSizes: [1],
+      counts: { iconGroups: 1, iconImages: 1, versions: 1 },
     });
   });
 
@@ -82,6 +83,7 @@ describe('setIdentity (issue #286)', () => {
       product: 'Tapcue',
       version: '0.10.1.0',
       iconSizes: [16, 20, 24, 32, 40, 48, 64, 96, 128, 256],
+      counts: { iconGroups: 1, iconImages: 10, versions: 1 },
     });
     const [info] = ResEdit.Resource.VersionInfo.fromEntries(entriesOf(exe));
     expect(info?.getStringValues({ lang: 1033, codepage: 1200 })).toEqual({
@@ -101,11 +103,10 @@ describe('setIdentity (issue #286)', () => {
   });
 
   it('leaves none of Node’s icons or version information behind', () => {
-    const entries = entriesOf(setIdentity(nodeLikeExe(), '0.10.1', TAPCUE_ICO));
-    const count = (type: number) => entries.filter((entry) => entry.type === type).length;
-    expect(count(14)).toBe(1); // one icon group: Tapcue's
-    expect(count(3)).toBe(10); // its ten images, Node's one gone
-    expect(count(16)).toBe(1); // one version resource
+    const exe = setIdentity(nodeLikeExe(), '0.10.1', TAPCUE_ICO);
+    // One icon group with Tapcue's ten images, Node's one gone; one version resource.
+    expect(readIdentity(exe).counts).toEqual({ iconGroups: 1, iconImages: 10, versions: 1 });
+    const entries = entriesOf(exe);
     const strings = new TextDecoder('utf-16le').decode(
       entries.find((entry) => entry.type === 16)?.bin,
     );
@@ -129,5 +130,15 @@ describe('tapcue.ico', () => {
     expect(icons.map((item) => item.width || 256)).toEqual([
       16, 20, 24, 32, 40, 48, 64, 96, 128, 256,
     ]);
+  });
+
+  it('stores the small sizes as 32-bit bitmaps and only 256 px as PNG', () => {
+    // Explorer reads PNG at any size, but Task Manager showed no icon for PNG-only small sizes:
+    // Windows' guidelines keep PNG for 256 px. A bitmap is an IconItem, a PNG a RawIconItem.
+    const icons = ResEdit.Data.IconFile.from(TAPCUE_ICO).icons;
+    const kinds = icons.map(({ data }) =>
+      data instanceof ResEdit.Data.IconItem ? `bmp ${data.bitmapInfo.bitCount}` : 'png',
+    );
+    expect(kinds).toEqual([...Array<string>(9).fill('bmp 32'), 'png']);
   });
 });

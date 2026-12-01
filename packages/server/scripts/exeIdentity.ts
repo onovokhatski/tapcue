@@ -17,8 +17,10 @@ export interface Identity {
   description: string;
   product: string;
   version: string;
-  /** The icon's image sizes in pixels, largest last. */
+  /** The first icon group's image sizes in pixels, largest last. */
   iconSizes: number[];
+  /** How many icon groups, icon images and version resources the file holds: Tapcue's only. */
+  counts: { iconGroups: number; iconImages: number; versions: number };
 }
 
 /**
@@ -68,11 +70,17 @@ export function readIdentity(exe: Uint8Array): Identity {
   const [info] = ResEdit.Resource.VersionInfo.fromEntries(entries);
   const strings = info ? info.getStringValues(LANGUAGE) : {};
   const [group] = ResEdit.Resource.IconGroupEntry.fromEntries(entries);
+  const count = (type: number) => entries.filter((entry) => Number(entry.type) === type).length;
   return {
     description: strings['FileDescription'] ?? '',
     product: strings['ProductName'] ?? '',
     version: strings['FileVersion'] ?? '',
     // An .ico stores 256 as 0.
     iconSizes: (group?.icons ?? []).map((item) => item.width || 256).sort((a, b) => a - b),
+    counts: {
+      iconGroups: count(RT_GROUP_ICON),
+      iconImages: count(RT_ICON),
+      versions: count(RT_VERSION),
+    },
   };
 }

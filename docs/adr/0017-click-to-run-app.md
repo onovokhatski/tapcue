@@ -66,6 +66,9 @@ application feature: `Tapcue.app` for macOS and `Tapcue.exe` for Windows.
   needed and the change is tested on any system. Node's signature is dropped with the change; it
   would not match the changed file anyway.
 - **The build checks the finished file.** After the injection rewrites it, the build reads the
-  name, version and icon back from `Tapcue.exe` and stops if they are gone.
-- **The icon is a committed `.ico`**, made once from `icon-512.png` with one PNG image per size
-  from 16 to 256 px: the Windows build has no tool to resize images, as macOS has with `sips`.
+  name, version and icon back from `Tapcue.exe`, and stops unless they are there and are the only
+  icon group and version resource left.
+- **The icon is a committed `.ico`**, made once from `icon-512.png` in ten sizes from 16 to 256 px:
+  32-bit bitmaps up to 128 px and PNG at 256 px, as Windows' icon guidelines ask (Task Manager
+  showed no icon when the small sizes were PNG). The Windows build has no tool to resize images,
+  as macOS has with `sips`.
