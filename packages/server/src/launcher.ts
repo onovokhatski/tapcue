@@ -46,12 +46,33 @@ export function browserCommand(platform: NodeJS.Platform, url: string): [string,
   return ['xdg-open', [url]];
 }
 
-function openBrowser(url: string) {
+/** How long the app waits for the browser to be opened before it exits; `start` takes far less. */
+export const BROWSER_WAIT_MS = 5000;
+
+/**
+ * Opens the URL in the default browser, and resolves once the command that opens it has finished,
+ * or after BROWSER_WAIT_MS. An app about to exit must wait for it: on Windows a child process is
+ * killed when its parent exits, so `cmd` would die before opening the browser (issue #289).
+ */
+export function openBrowser(
+  url: string,
+  run: typeof execFile = execFile,
+  waitMs = BROWSER_WAIT_MS,
+): Promise<void> {
   // TAPCUE_NO_BROWSER: for tests and for a stand computer that starts Tapcue on its own.
-  if (process.env['TAPCUE_NO_BROWSER']) return console.log(`Open ${url}`);
+  if (process.env['TAPCUE_NO_BROWSER']) {
+    console.log(`Open ${url}`);
+    return Promise.resolve();
+  }
   const [command, args] = browserCommand(process.platform, url);
-  // windowsHide: `cmd` would flash a console window of its own for a windowed Tapcue.exe.
-  execFile(command, args, { windowsHide: true }, () => undefined);
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, waitMs);
+    // windowsHide: `cmd` would flash a console window of its own for a windowed Tapcue.exe.
+    run(command, args, { windowsHide: true }, () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 /**
@@ -80,12 +101,26 @@ function startLog(): AppLog | null {
   return log;
 }
 
-/** With no terminal to print to, a start that fails opens a page in the browser that says why. */
-function showStartError(message: string, log: AppLog | null) {
-  const page =
+/**
+ * Opens the URL, if any, and only then exits: on Windows an exit before the browser is open would
+ * take the command opening it down too (issue #289).
+ */
+export async function openThenExit(
+  url: string | null,
+  code: number,
+  open: (url: string) => Promise<void> = openBrowser,
+  exit: (code: number) => void = (code) => process.exit(code),
+): Promise<void> {
+  if (url) await open(url);
+  exit(code);
+}
+
+/** With no terminal to print to, a start that fails writes a page that says why, to open. */
+function startErrorPage(message: string, log: AppLog | null): string | null {
+  return (
     writeErrorPage(log ? dirname(log.path) : tmpdir(), message, log?.path ?? null) ??
-    writeErrorPage(tmpdir(), message, log?.path ?? null);
-  if (page) openBrowser(page);
+    writeErrorPage(tmpdir(), message, log?.path ?? null)
+  );
 }
 
 export async function launch() {
@@ -103,21 +138,20 @@ export async function launch() {
       quittable: true,
       ...(log ? { log } : {}),
     });
-    openBrowser(editor);
+    void openBrowser(editor);
   } catch (error) {
     const port = portInUse(error);
     if (editor && port !== null && (await tapcueAnswers(port))) {
       // A second click while it already runs: show the editor again.
       console.log(`Tapcue is already running on port ${port}.`);
-      openBrowser(editor);
-      process.exit(0);
+      await openThenExit(editor, 0);
+      return;
     }
     const message =
       startErrorMessage(error) ??
       `Tapcue stopped on an unexpected error: ${error instanceof Error ? error.message : String(error)}`;
     console.error(message);
     if (error instanceof Error && startErrorMessage(error) === null) console.error(error.stack);
-    showStartError(message, log);
-    process.exit(1);
+    await openThenExit(startErrorPage(message, log), 1);
   }
 }
