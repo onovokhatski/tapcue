@@ -55,3 +55,17 @@ application feature: `Tapcue.app` for macOS and `Tapcue.exe` for Windows.
   the app fail silently.
 - **Stopping** is Quit Tapcue in the editor, as before; closing a console window is no longer a
   way, nor a way to stop the stand by mistake.
+
+## Amendment (2026-11-30, issue #286): Tapcue's name and icon on Windows
+- **`Tapcue.exe` says it is Tapcue.** As a copy of `node.exe` it carried Node's version
+  information and icon, so Task Manager listed the background app as "Node.js JavaScript Runtime"
+  with Node's icon. Before the blob is injected, the build removes Node's icon and version
+  resources and writes Tapcue's: description and product "Tapcue", the version from
+  `package.json`, and `docs/design/brand/tapcue.ico` (`scripts/exeIdentity.ts`).
+- **resedit, a JavaScript library, edits the resources**, so no Windows-only tool (`rcedit`) is
+  needed and the change is tested on any system. Node's signature is dropped with the change; it
+  would not match the changed file anyway.
+- **The build checks the finished file.** After the injection rewrites it, the build reads the
+  name, version and icon back from `Tapcue.exe` and stops if they are gone.
+- **The icon is a committed `.ico`**, made once from `icon-512.png` with one PNG image per size
+  from 16 to 256 px: the Windows build has no tool to resize images, as macOS has with `sips`.

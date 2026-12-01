@@ -18,6 +18,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { readIdentity, setIdentity } from './exeIdentity';
 import { makeWindowed } from './peSubsystem';
 
 const SERVER = resolve(import.meta.dirname, '..');
@@ -25,6 +26,8 @@ const ROOT = resolve(SERVER, '../..');
 const OUT = join(SERVER, 'dist', 'app');
 const WORK = join(OUT, '.work');
 const windows = process.platform === 'win32';
+const VERSION = (createRequire(import.meta.url)(join(ROOT, 'package.json')) as { version: string })
+  .version;
 
 function run(command: string, args: string[], options: ExecFileSyncOptions = {}) {
   // npm is npm.cmd on Windows, which only a shell can start.
@@ -106,12 +109,16 @@ if (process.platform === 'darwin') {
   mkdirSync(dir, { recursive: true });
   const exe = join(dir, 'Tapcue.exe');
   copyNode(exe);
+  // Tapcue's name, version and icon instead of Node's (issue #286), before the blob goes in.
+  const icon = readFileSync(join(ROOT, 'docs', 'design', 'brand', 'tapcue.ico'));
+  writeFileSync(exe, setIdentity(readFileSync(exe), VERSION, icon));
   injectBlob(exe, []);
   // A windowed program: Windows opens no command-prompt window for it (issue #230). After the
   // injection, which rewrites the file.
   const bytes = readFileSync(exe);
   makeWindowed(bytes);
   writeFileSync(exe, bytes);
+  checkIdentity(bytes);
   copyResources(dir);
   run('powershell', [
     '-NoProfile',
@@ -125,6 +132,22 @@ if (process.platform === 'darwin') {
 
 rmSync(WORK, { recursive: true, force: true });
 console.log(`\nThe app is in ${OUT}`);
+
+/**
+ * Stops the build unless the finished Tapcue.exe still says it is Tapcue: the injection rewrites
+ * the file, and an executable that shows up as Node.js would go out without anyone noticing.
+ */
+function checkIdentity(exe: Uint8Array) {
+  const identity = readIdentity(exe);
+  console.log('Tapcue.exe:', identity);
+  if (
+    identity.description !== 'Tapcue' ||
+    identity.version !== `${VERSION}.0` ||
+    !identity.iconSizes.includes(256)
+  ) {
+    throw new Error('Tapcue.exe lost its name, version or icon (issue #286).');
+  }
+}
 
 /** The Tapcue icon in every size macOS asks for, from the brand's 512 px PNG. */
 function makeIcon(target: string) {
@@ -153,9 +176,6 @@ function makeIcon(target: string) {
  * background without a Dock icon that could only show "not responding".
  */
 function infoPlist(): string {
-  const version = (
-    createRequire(import.meta.url)(join(ROOT, 'package.json')) as { version: string }
-  ).version;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -166,8 +186,8 @@ function infoPlist(): string {
   <key>CFBundleExecutable</key><string>Tapcue</string>
   <key>CFBundleIconFile</key><string>Tapcue</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>${version}</string>
-  <key>CFBundleVersion</key><string>${version}</string>
+  <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+  <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>LSUIElement</key><true/>
 </dict>
