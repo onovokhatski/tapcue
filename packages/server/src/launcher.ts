@@ -9,7 +9,8 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { type AppLog, openAppLog, routeConsole, writeErrorPage } from './appLog';
 import { defaultProjectsDir, parseConfig } from './config';
-import { portInUse, startErrorMessage, startServer } from './start';
+import { portInUse, quitServer, startErrorMessage, startServer } from './start';
+import { startTray } from './tray';
 
 /**
  * Where the web app and the demo stand are: in Contents/Resources inside a macOS app bundle,
@@ -134,11 +135,23 @@ export async function launch() {
     });
     editor = `http://localhost:${config.port}/edit`;
     prepareDefaultProject(config.projectDir, defaultDir, join(resources, 'demo-stand'));
-    await startServer(config, join(resources, 'web'), {
+    const app = await startServer(config, join(resources, 'web'), {
       quittable: true,
       ...(log ? { log } : {}),
     });
-    void openBrowser(editor);
+    const editorUrl = editor;
+    void openBrowser(editorUrl);
+    // Windows: an icon in the notification area to open the editor or quit (issue #287). macOS
+    // has no such icon yet; the editor's Quit Tapcue serves both.
+    if (process.platform === 'win32') {
+      startTray({
+        parentPid: process.pid,
+        iconPath: join(resources, 'tapcue.ico'),
+        editorUrl,
+        onOpen: () => void openBrowser(editorUrl),
+        onQuit: () => quitServer(app, 'the tray icon'),
+      });
+    }
   } catch (error) {
     const port = portInUse(error);
     if (editor && port !== null && (await tapcueAnswers(port))) {

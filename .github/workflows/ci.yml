@@ -122,6 +122,14 @@ jobs:
           test -f apphome/Documents/Tapcue/demo-stand/project.json
           # No terminal of its own (issue #230): the app logs to a file.
           grep -q 'Projects library:' apphome/Documents/Tapcue/tapcue.log
+          # Windows: PowerShell runs the tray icon's script and shows the icon (issue #287).
+          if [ "$RUNNER_OS" = Windows ]; then
+            for i in $(seq 1 30); do
+              grep -q 'Tray icon shown' apphome/Documents/Tapcue/tapcue.log && break
+              sleep 1
+            done
+            grep -q 'Tray icon shown' apphome/Documents/Tapcue/tapcue.log
+          fi
       - name: Show the app output
         if: always()
         run: cat app.log apphome/Documents/Tapcue/tapcue.log || true

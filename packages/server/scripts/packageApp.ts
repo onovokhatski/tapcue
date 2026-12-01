@@ -120,6 +120,8 @@ if (process.platform === 'darwin') {
   writeFileSync(exe, bytes);
   checkIdentity(bytes);
   copyResources(dir);
+  // The tray icon's picture, at the small size Windows draws there (issue #287).
+  writeFileSync(join(dir, 'tapcue.ico'), icon);
   run('powershell', [
     '-NoProfile',
     '-Command',
