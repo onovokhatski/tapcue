@@ -170,6 +170,10 @@ start the app again (it opens the editor of the one already running) or open
 `http://localhost:4000/edit`. To stop it, choose **Quit Tapcue** in the editor's Settings tab;
 quitting "Tapcue" in Activity Monitor on macOS, or ending "Tapcue" in Task Manager on Windows, works too.
 
+On Windows, Tapcue also has an icon in the notification area by the clock: click it to open the
+editor, or right-click it for **Open editor** and **Quit Tapcue**. Windows 11 first puts a new icon
+under the **^** arrow; drag it onto the taskbar to keep it in sight.
+
 The app writes what it does to `Documents/Tapcue/tapcue.log`. If it cannot start, for example
 because another program holds port 4000, it opens a page in the browser that says why.
 

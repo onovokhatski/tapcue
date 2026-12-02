@@ -21,10 +21,7 @@ export async function startServer(
 ): Promise<FastifyInstance> {
   const library = createLibrary(config.projectsDir);
   const store = await loadProjectStore(await startDir(config, library));
-  const quit = () => {
-    app.log.info('Quit from the editor');
-    void app.close().then(() => process.exit(0));
-  };
+  const quit = () => quitServer(app, 'the editor');
   const app = buildApp({
     store,
     library,
@@ -48,6 +45,15 @@ export async function startServer(
     console.log(`\n${lines.join('\n')}\n`);
   }
   return app;
+}
+
+/**
+ * Stops the click-to-run app: the server closes, then the process exits. From the editor's Quit
+ * Tapcue and from the tray icon's menu on Windows (issue #287).
+ */
+export function quitServer(app: FastifyInstance, from: string) {
+  app.log.info(`Quit from ${from}`);
+  void app.close().then(() => process.exit(0));
 }
 
 /**

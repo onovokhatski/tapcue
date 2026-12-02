@@ -72,3 +72,23 @@ application feature: `Tapcue.app` for macOS and `Tapcue.exe` for Windows.
   32-bit bitmaps up to 128 px and PNG at 256 px, as Windows' icon guidelines ask (Task Manager
   showed no icon when the small sizes were PNG). The Windows build has no tool to resize images,
   as macOS has with `sips`.
+
+## Amendment (2026-11-30, issue #287): a tray icon on Windows
+- **While `Tapcue.exe` runs, an icon sits in the notification area.** A click opens the editor;
+  its menu has Open editor and Quit Tapcue, the same quit as the editor's. A background program
+  with no window is expected there on Windows; before, getting back meant starting the app again,
+  and stopping it meant Settings or Task Manager.
+- **A hidden PowerShell shows it** with `System.Windows.Forms.NotifyIcon` (`src/tray.ts`), started
+  from Windows' own folder (`%SystemRoot%`), not looked up on PATH.
+  PowerShell is on every Windows 10 and 11, so there is no native module or extra executable to
+  build and ship. It writes one word on its output per choice (`open`, `quit`), which the app acts
+  on. The script is passed as `-Command`, in plain text: an encoded or hidden-policy PowerShell is
+  what antivirus programs look for.
+- **The icon goes when the app goes, however it stops.** The script checks every second that the
+  app's process still runs, and removes the icon when it does not, also after Task Manager ends
+  the app. Quit Tapcue in the menu removes it at once.
+- **If the icon cannot be shown**, PowerShell missing or blocked by a policy, Tapcue runs as before
+  and its log says why; Quit Tapcue in the editor still works. CI checks on Windows that the icon
+  starts.
+- **macOS keeps none for now.** A menu-bar item needs native code there; the app is listed as
+  Tapcue and quits from the editor.
