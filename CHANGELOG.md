@@ -4,6 +4,40 @@ What changed in each release of Tapcue. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-01
+
+The Windows app behaves like a Windows program, and Pop and Glow show on a real stand. Milestone
+v0.10.1.
+
+### Added
+
+- **A tray icon on Windows:** while Tapcue runs, its icon sits by the clock. A click opens the
+  editor; its menu has Open editor and Quit Tapcue. It goes away when Tapcue stops, however it
+  stops. Windows 11 first puts it under the ^ arrow; drag it onto the taskbar to keep it in sight.
+
+### Changed
+
+- **No console window on Windows:** `Tapcue.exe` runs in the background, so closing a window can
+  no longer stop the stand by mistake. What it does goes to `Documents/Tapcue/tapcue.log`, and a
+  start that fails, for example on a port another program holds, opens a page that says why.
+- **Tapcue's name and icon on Windows:** Task Manager, Explorer and the taskbar show "Tapcue"
+  with its icon, not "Node.js JavaScript Runtime".
+
+### Fixed
+
+- **A second start of the Windows app** opens the editor of the one already running; it opened
+  nothing.
+- **Pop and Glow show on invisible hotspots,** the usual case over artwork: they draw a light
+  inside the shape and an aura around it, seen on light and dark artwork, and Glow stays lit
+  long enough to be seen on a quick tap. Before, they showed nothing.
+
+### Known limitations
+
+- Not yet checked on an iPad: motion other than Pop and Glow (from 0.10.0), web backgrounds (from
+  0.9.0), sequences (from 0.5.0), faders (from 0.3.0), the stand setup (from 0.1.0) and the
+  frosted backdrop over video (from 0.2.0)
+  ([docs/ipad-check.md](https://github.com/onovokhatski/tapcue/blob/main/docs/ipad-check.md)).
+
 ## [0.10.0] - 2026-11-25
 
 The stand moves: pages change with a transition, buttons answer with more life, and an idle
