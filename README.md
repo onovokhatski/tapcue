@@ -11,8 +11,8 @@
 
 **Beautiful touch interfaces for exhibition stands, wired to your media server.**
 
-> **Status:** v0.10.0: pages change with a transition, buttons pop or glow, and an idle station
-> invites taps ([changelog](CHANGELOG.md),
+> **Status:** v0.10.1: the Windows app runs in the background with a tray icon, and Pop and Glow
+> show on a real stand ([changelog](CHANGELOG.md),
 > [download the apps](https://github.com/onovokhatski/tapcue/releases/latest)). See the
 > [roadmap](docs/roadmap.md) for what comes next.
 
