@@ -49,3 +49,17 @@ choice per place, with defaults that already make the stand livelier.
   `inviteTaps` ([project format §2, §5, §8](../project-format.md)); older apps refuse projects
   that use them.
 - Anything finer, such as a transition for one page, is out of reach by design.
+
+## Amendment (2026-12-01, issue #292): Pop and Glow draw a light of their own
+- **On a real stand, Pop and Glow showed nothing.** Over artwork a hotspot has no fill or border,
+  so Pop grew an empty, transparent box, and Glow's white halo hardly showed on light artwork and
+  had not lit up by the end of a quick tap. The first version was checked by its animations, not
+  by what a visitor sees.
+- **Both now draw a light inside the shape and an aura around it.** The aura pairs a white ring
+  and glow, seen on dark artwork, with a soft dark shadow, seen on light artwork. Pop flashes the
+  light and springs the aura out with the hotspot; Glow lights both at touch-down.
+- **Glow stays lit for at least 150 ms** after a touch-down, so the quickest tap still shows it;
+  a page change after it waits 240 ms instead of 160.
+- Still transforms and opacity only, still nothing to set. Under reduced motion Pop's light and
+  aura flash without growing.
+

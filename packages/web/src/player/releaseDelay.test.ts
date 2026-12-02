@@ -7,9 +7,9 @@ describe('releaseDelay (spec ACT-2)', () => {
     expect(releaseDelay('press')).toBe(120);
   });
 
-  it('waits for pop to settle back (240 ms) and glow to fade (160 ms)', () => {
+  it('waits for pop to settle back (240 ms), and for glow to stay lit and fade (240 ms)', () => {
     expect(releaseDelay('pop')).toBe(240);
-    expect(releaseDelay('glow')).toBe(160);
+    expect(releaseDelay('glow')).toBe(240);
   });
 
   it('never delays a page change for a ripple or no effect', () => {
