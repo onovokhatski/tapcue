@@ -5,8 +5,12 @@ import { faderRatio } from '@tapcue/shared';
 import { useRef, useState, type PointerEvent } from 'react';
 import { assetUrl } from './assetUrl';
 import { useFaderDrag } from './useFaderDrag';
+import { useMinimumOn } from './useMinimumOn';
 import { usePress } from './usePress';
 import './hotspot.css';
+
+/** How long Glow stays lit after a touch-down at least, so a quick tap still lights it (#292). */
+export const GLOW_MIN_MS = 150;
 
 interface Ripple {
   id: number;
@@ -71,6 +75,10 @@ export function HotspotView({
   const drag = useFaderDrag(fader, (value, final) => onValue?.(hotspot, value, final));
   const handlers = fader ? drag.handlers : press.handlers;
   const pressed = !fader && press.pressed;
+  const lit = useMinimumOn(pressed && pressEffect === 'glow', GLOW_MIN_MS);
+  // Pop and Glow draw a light of their own, inside the shape and around it: a hotspot over artwork
+  // has no fill or border, so moving or lighting the hotspot itself would show nothing (#292).
+  const lights = !fader && (pressEffect === 'pop' || pressEffect === 'glow');
   const box = {
     left: x,
     top: y,
@@ -81,10 +89,15 @@ export function HotspotView({
 
   return (
     <>
-      {!fader && pressEffect === 'glow' && (
-        // Glow: a light around the shape. Outside the hotspot, which clips what is inside it, and
-        // before it, so the light is drawn under the button.
-        <div className="hotspot-glow" data-pressed={pressed || undefined} style={box} />
+      {lights && (
+        // The aura around the shape: outside the hotspot, which clips what is inside it, and
+        // before it, so it is drawn under the button.
+        <div
+          className="hotspot-aura"
+          data-lit={lit || undefined}
+          data-popping={popping || undefined}
+          style={box}
+        />
       )}
       <div
         data-hotspot={id}
@@ -92,6 +105,7 @@ export function HotspotView({
         data-kind={fader ? 'fader' : undefined}
         data-pressed={pressed || undefined}
         data-popping={popping || undefined}
+        data-lit={lit || undefined}
         data-inviting={inviting || undefined}
         className="hotspot"
         style={box}
@@ -162,6 +176,7 @@ export function HotspotView({
         {!fader && (pressEffect === 'highlight' || pressEffect === 'press') && (
           <div className="press-layer" />
         )}
+        {lights && <div className="effect-light" />}
         {ripples.map((ripple) => (
           <span
             key={ripple.id}

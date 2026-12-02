@@ -117,7 +117,7 @@ IDs are referenced from issues and tests.
 - **HS-3** Shape: rectangle (with optional corner radius) or ellipse.
 - **HS-4** Style: invisible, or fill colour and its own opacity, border colour and width, and the
   opacity of the whole hotspot.
-- **HS-5** Press effect: none, highlight, press-in, ripple, pop (the hotspot grows a little on release and settles back) or glow (its shape lights up while pressed).
+- **HS-5** Press effect: none, highlight, press-in, ripple, pop (on release the hotspot flashes with light and springs out a little and back) or glow (its shape lights up, with an aura around it, while pressed). Pop and glow draw their own light, so they show on a hotspot with no fill or border.
 - **HS-6** Hotspots can be deleted and their stacking order changed.
 - **HS-7** A hotspot can be duplicated: the copy gets a new id, the same properties and a small
   offset, clamped to the canvas, and becomes the selection.
