@@ -101,10 +101,123 @@
   }
 }
 
-/* Reduced motion: the ripple only fades, without growing. The fades of highlight and press stay. */
+/* pop and glow: a light inside the shape and an aura around it (issue #292). A hotspot over artwork
+   has no fill or border, so they must draw something of their own to be seen: the white light and
+   ring show on dark artwork, the aura's soft shadow on light artwork. The aura is the hotspot's
+   sibling, so the hotspot's clipping leaves it whole. */
+.hotspot > .effect-light {
+  background: color-mix(in srgb, var(--color-overlay-light) 32%, transparent);
+  opacity: 0;
+  transition: opacity var(--duration-press-out) var(--easing-out);
+}
+
+.hotspot-aura {
+  position: absolute;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-overlay-light) 85%, transparent),
+    0 0 28px 8px color-mix(in srgb, var(--color-overlay-light) 55%, transparent),
+    0 12px 32px 4px color-mix(in srgb, var(--color-overlay-dark) 30%, transparent);
+  opacity: 0;
+  transition: opacity var(--duration-press-out) var(--easing-out);
+}
+
+/* glow: lit at once on touch-down, held for a moment however short the tap, faded on release. */
+.hotspot[data-lit] > .effect-light,
+.hotspot-aura[data-lit] {
+  opacity: 1;
+  transition-duration: var(--duration-press-in);
+}
+
+/* pop: after a tap the hotspot, its light and its aura spring out by a few percent and settle
+   back, the light flashing as they do. */
+.hotspot[data-popping] {
+  animation: hotspot-pop var(--duration-pop) var(--easing-out);
+}
+
+.hotspot[data-popping] > .effect-light {
+  animation: hotspot-pop-light var(--duration-pop) var(--easing-out);
+}
+
+.hotspot-aura[data-popping] {
+  animation: hotspot-pop-aura var(--duration-pop) var(--easing-out);
+}
+
+@keyframes hotspot-pop {
+  40% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes hotspot-pop-light {
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes hotspot-pop-aura {
+  40% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* Invite taps while idle (spec ST-7): the hotspot grows slightly and lights up, then rests for the
+   rest of the cycle. It loops while it is this hotspot's turn; each cycle's end hands the turn on. */
+.hotspot[data-inviting] {
+  animation: hotspot-invite var(--duration-invite) var(--easing-standard) infinite;
+}
+
+.hotspot[data-inviting]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-overlay-light) 22%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: hotspot-invite-light var(--duration-invite) var(--easing-standard) infinite;
+}
+
+@keyframes hotspot-invite {
+  35% {
+    transform: scale(1.04);
+  }
+  70%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes hotspot-invite-light {
+  35% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: nothing grows. The ripple only fades, pop and the invitation only light up and
+   fade. The fades of highlight, press and glow stay. */
 @media (prefers-reduced-motion: reduce) {
   .hotspot > .ripple {
     animation-name: hotspot-ripple-fade;
+  }
+
+  /* Still an animation, so its end clears the pop as usual; its light still flashes. */
+  .hotspot[data-popping] {
+    animation-name: hotspot-still;
+  }
+
+  .hotspot-aura[data-popping] {
+    animation-name: hotspot-pop-light;
+  }
+
+  /* The invitation only lights up; still an animation, so each cycle still hands the turn on. */
+  .hotspot[data-inviting] {
+    animation-name: hotspot-still;
   }
 }
 
@@ -114,5 +227,11 @@
   }
   to {
     opacity: 0;
+  }
+}
+
+@keyframes hotspot-still {
+  to {
+    transform: none;
   }
 }

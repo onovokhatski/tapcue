@@ -1,7 +1,7 @@
 import type { Hotspot, PressEffect } from '@tapcue/shared';
 import { act, fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import { fillColor, HotspotView } from './HotspotView';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fillColor, GLOW_MIN_MS, HotspotView } from './HotspotView';
 
 const hotspot: Hotspot = {
   id: 'h_test00',
@@ -213,6 +213,17 @@ describe('HotspotView', () => {
       return { el, onValue, onTap, knob, level };
     }
 
+    it.each(['pop', 'glow'] as const)(
+      'is dragged, so a %s effect left on it draws no light (#292)',
+      (effect) => {
+        const { container } = render(<HotspotView hotspot={{ ...fader, pressEffect: effect }} />);
+        const el = container.querySelector<HTMLElement>('[data-hotspot]')!;
+        fireEvent.pointerDown(el, finger(1));
+        expect(container.querySelector('.hotspot-aura, .effect-light')).toBeNull();
+        expect(el).not.toHaveAttribute('data-lit');
+      },
+    );
+
     it('draws a level and a knob at the value, from the bottom of a vertical fader', () => {
       // The 400 × 200 hotspot is a vertical fader 200 tall: the knob travels 200 - 24 px.
       const { el, knob, level } = renderFader({ faderValue: 50 });
@@ -364,5 +375,102 @@ describe('HotspotView', () => {
       fireEvent.animationEnd(el.querySelector('.ripple')!);
       expect(el.querySelectorAll('.ripple')).toHaveLength(1);
     });
+
+    it('pop: plays after a tap, not on touch-down, and stops when its own animation ends', () => {
+      const { el } = renderHotspot('pop');
+      const aura = el.previousElementSibling!;
+      expect(el.querySelector('.press-layer, .ripple')).toBeNull();
+      fireEvent.pointerDown(el, finger(1));
+      expect(el).not.toHaveAttribute('data-popping');
+      fireEvent.pointerUp(el, finger(1));
+      // The hotspot, and the aura beside it, pop together.
+      expect(el).toHaveAttribute('data-popping');
+      expect(aura).toHaveAttribute('data-popping');
+
+      // An animation inside the hotspot ending, such as its light's, is not the pop ending.
+      fireEvent.animationEnd(el.querySelector('.effect-light')!);
+      expect(el).toHaveAttribute('data-popping');
+      fireEvent.animationEnd(el);
+      expect(el).not.toHaveAttribute('data-popping');
+      expect(aura).not.toHaveAttribute('data-popping');
+    });
+
+    it('pop: a finger that slides off is not a tap and does not pop', () => {
+      const { el, onTap } = renderHotspot('pop');
+      fireEvent.pointerDown(el, finger(1));
+      fireEvent.pointerLeave(el, finger(1));
+      expect(onTap).not.toHaveBeenCalled();
+      expect(el).not.toHaveAttribute('data-popping');
+    });
+
+    it.each(['pop', 'glow'] as const)(
+      '%s: draws a light of its own, inside the shape and around it, seen on a hotspot with no fill (#292)',
+      (effect) => {
+        const { container } = render(
+          <HotspotView hotspot={{ ...hotspot, shape: { type: 'ellipse' }, pressEffect: effect }} />,
+        );
+        const el = container.querySelector<HTMLElement>('[data-hotspot]')!;
+        expect(el.querySelector('.effect-light')).toBeInTheDocument();
+        const aura = container.querySelector<HTMLElement>('.hotspot-aura')!;
+        // Beside the hotspot, not in it, which would clip it; before it, so drawn under it.
+        expect(aura.nextElementSibling).toBe(el);
+        expect(aura.style).toMatchObject({
+          left: '100px',
+          top: '200px',
+          width: '400px',
+          height: '200px',
+          borderRadius: '50%',
+        });
+        expect(el.querySelector('.press-layer')).toBeNull();
+      },
+    );
+
+    describe('glow', () => {
+      afterEach(() => vi.useRealTimers());
+
+      it('lights up on touch-down, and stays lit while pressed', () => {
+        vi.useFakeTimers();
+        const { el } = renderHotspot('glow');
+        const aura = el.previousElementSibling!;
+        expect(aura).not.toHaveAttribute('data-lit');
+        fireEvent.pointerDown(el, finger(1));
+        expect(aura).toHaveAttribute('data-lit');
+        expect(el).toHaveAttribute('data-lit');
+        act(() => void vi.advanceTimersByTime(1000));
+        expect(aura).toHaveAttribute('data-lit');
+        // Held past the minimum: it goes out on release.
+        fireEvent.pointerUp(el, finger(1));
+        expect(aura).not.toHaveAttribute('data-lit');
+        expect(el).not.toHaveAttribute('data-lit');
+        expect(el).not.toHaveAttribute('data-popping');
+      });
+
+      it(`stays lit for ${GLOW_MIN_MS} ms after a tap however quick, so it is seen`, () => {
+        vi.useFakeTimers();
+        expect(GLOW_MIN_MS).toBe(150);
+        const { el } = renderHotspot('glow');
+        const aura = el.previousElementSibling!;
+        fireEvent.pointerDown(el, finger(1));
+        fireEvent.pointerUp(el, finger(1));
+        expect(aura).toHaveAttribute('data-lit');
+        act(() => void vi.advanceTimersByTime(149));
+        expect(aura).toHaveAttribute('data-lit');
+        act(() => void vi.advanceTimersByTime(1));
+        expect(aura).not.toHaveAttribute('data-lit');
+      });
+    });
+
+    it.each(['none', 'highlight', 'press', 'ripple'] as const)(
+      '%s: neither lights nor pops',
+      (effect) => {
+        const { el } = renderHotspot(effect);
+        fireEvent.pointerDown(el, finger(1));
+        expect(el).not.toHaveAttribute('data-lit');
+        fireEvent.pointerUp(el, finger(1));
+        expect(el).not.toHaveAttribute('data-popping');
+        expect(el.parentElement!.querySelector('.hotspot-aura')).toBeNull();
+        expect(el.querySelector('.effect-light')).toBeNull();
+      },
+    );
   });
 });

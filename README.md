@@ -11,8 +11,8 @@
 
 **Beautiful touch interfaces for exhibition stands, wired to your media server.**
 
-> **Status:** v0.7.0: several hotspots are selected, copied, aligned and styled together, and the
-> hotspot panel folds into one line per section ([changelog](CHANGELOG.md),
+> **Status:** v0.10.1: the Windows app runs in the background with a tray icon, and Pop and Glow
+> show on a real stand ([changelog](CHANGELOG.md),
 > [download the apps](https://github.com/onovokhatski/tapcue/releases/latest)). See the
 > [roadmap](docs/roadmap.md) for what comes next.
 
@@ -70,6 +70,9 @@ the commands.
 
 - **Pages** with image or looping video backgrounds, `fit` or `fill` scaling, and a safe-area
   overlay that shows what a 16:10 or 16:9 screen crops.
+- **Web pages as backgrounds:** a live site, checked in the editor for whether it may be shown
+  inside another page, or a mini-site uploaded as a `.zip` that works without internet. Visitors
+  scroll and tap the site; hotspots on top lead back to the stand's own pages.
 - **Hotspots:** rectangles and ellipses, invisible or styled, with press effects; each one opens
   a page, sends a command, or both. "Send test" fires a command from the editor.
 - **Hotspot content:** a frosted-glass backdrop, a translucent fill, an image and a text label,
@@ -81,9 +84,15 @@ the commands.
   switched off without deleting them.
 - **Quick layout:** select several hotspots, move, copy them to another page, align, distribute
   and style them together; the editor's panels fold so the canvas has room.
+- **Undo and redo:** Cmd/Ctrl + Z and the top-bar buttons take back a drag, a delete or a typed
+  name in one step, on the editor and every open tablet.
 - **Targets:** where commands go — OSC over UDP, UDP or HTTP — with a log of every command sent.
 - **Stations:** an entry point per tablet with its own start page and idle return, opened by
   scanning its QR code.
+- **Motion:** pages change with a fade, a slide that follows the page order, a zoom or no
+  transition; buttons answer a press with a highlight, press-in, ripple, pop or glow; and a
+  station can invite taps while nobody touches it, its buttons pulsing one after another. One
+  choice per place, no timings to set.
 - **Live editing:** every open tablet follows each change within a second, without reloading.
 - **Reliable on the stand:** tablets keep working through Wi-Fi drops and reconnect on their own.
 - **Projects:** several stands on one server, created, opened on every station and deleted from
@@ -151,13 +160,22 @@ which starts with a copy of the demo stand. Clicking it again while it runs just
 
 The apps are not code-signed yet, so the first start needs one extra step:
 
-- **macOS:** right-click `Tapcue.app` → Open → Open. Tapcue runs in the background, without a
-  Dock icon.
+- **macOS:** right-click `Tapcue.app` → Open → Open.
 - **Windows:** unzip the folder, start `Tapcue.exe`, and on the SmartScreen notice choose More
-  info → Run anyway. A console window shows that Tapcue runs.
+  info → Run anyway.
 
-To stop the app, choose **Quit Tapcue** in the editor's Settings tab. Closing the console window
-on Windows, or quitting "Tapcue" in Activity Monitor on macOS, works too.
+Tapcue then runs in the background, with no window of its own: the editor is a browser tab.
+Closing that tab leaves Tapcue running, and the tablets keep working. To get back to the editor,
+start the app again (it opens the editor of the one already running) or open
+`http://localhost:4000/edit`. To stop it, choose **Quit Tapcue** in the editor's Settings tab;
+quitting "Tapcue" in Activity Monitor on macOS, or ending "Tapcue" in Task Manager on Windows, works too.
+
+On Windows, Tapcue also has an icon in the notification area by the clock: click it to open the
+editor, or right-click it for **Open editor** and **Quit Tapcue**. Windows 11 first puts a new icon
+under the **^** arrow; drag it onto the taskbar to keep it in sight.
+
+The app writes what it does to `Documents/Tapcue/tapcue.log`. If it cannot start, for example
+because another program holds port 4000, it opens a page in the browser that says why.
 
 ## Security
 
